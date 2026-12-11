@@ -1,6 +1,10 @@
 from __future__ import annotations
-import argparse, json
-from qpc.resources import hardware_dict, estimate_statevector
+
+import argparse
+import json
+
+from qpc.resources import estimate_statevector, hardware_dict
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="qpc")
