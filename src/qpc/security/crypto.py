@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import os
 from pathlib import Path
+
 
 def encrypt_file(source: Path, destination: Path, key: bytes) -> None:
     if len(key) != 32:
@@ -12,6 +14,7 @@ def encrypt_file(source: Path, destination: Path, key: bytes) -> None:
     nonce = os.urandom(12)
     ciphertext = AESGCM(key).encrypt(nonce, source.read_bytes(), b"QPC-FILE-v1")
     destination.write_bytes(b"QPC1" + nonce + ciphertext)
+
 
 def decrypt_file(source: Path, destination: Path, key: bytes) -> None:
     if len(key) != 32:
