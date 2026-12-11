@@ -1,9 +1,14 @@
 from __future__ import annotations
+
 import numpy as np
 from numpy.typing import NDArray
+
 from qpc.circuit import Circuit
 
 ComplexArray = NDArray[np.complex128]
+DEFAULT_MEMORY_BUDGET_BYTES = 1 << 30
+DEFAULT_OVERHEAD_FACTOR = 2.5
+
 
 def apply_x(state: ComplexArray, qubit: int, n: int) -> None:
     bit = 1 << (n - 1 - qubit)
@@ -11,6 +16,7 @@ def apply_x(state: ComplexArray, qubit: int, n: int) -> None:
         if not (i & bit):
             j = i | bit
             state[i], state[j] = state[j], state[i]
+
 
 def apply_h(state: ComplexArray, qubit: int, n: int) -> None:
     bit = 1 << (n - 1 - qubit)
@@ -21,6 +27,7 @@ def apply_h(state: ComplexArray, qubit: int, n: int) -> None:
             a, b = state[i], state[j]
             state[i], state[j] = (a + b) * scale, (a - b) * scale
 
+
 def apply_cx(state: ComplexArray, control: int, target: int, n: int) -> None:
     cb, tb = 1 << (n - 1 - control), 1 << (n - 1 - target)
     for i in range(state.size):
@@ -28,8 +35,39 @@ def apply_cx(state: ComplexArray, control: int, target: int, n: int) -> None:
             j = i | tb
             state[i], state[j] = state[j], state[i]
 
-def simulate(circuit: Circuit) -> ComplexArray:
+
+def statevector_bytes(n_qubits: int, bytes_per_complex: int = 16) -> int:
+    # Cap the exponent before shifting so hostile inputs cannot create huge integers.
+    if n_qubits < 1 or n_qubits > 62 or bytes_per_complex not in (8, 16):
+        raise ValueError("Qubit count must be 1..62 and precision must be 8 or 16 bytes")
+    return (1 << n_qubits) * bytes_per_complex
+
+
+def simulate(
+    circuit: Circuit,
+    *,
+    max_memory_bytes: int | None = DEFAULT_MEMORY_BUDGET_BYTES,
+    overhead_factor: float = DEFAULT_OVERHEAD_FACTOR,
+) -> ComplexArray:
+    """Run a state-vector simulation after a conservative memory preflight.
+
+    The default 1 GiB budget is a safety ceiling, not a promise that the host has
+    that much free RAM. Set max_memory_bytes=None only when the caller manages
+    resource limits independently.
+    """
     n = circuit.n_qubits
+    if overhead_factor < 1 or not np.isfinite(overhead_factor):
+        raise ValueError("overhead_factor must be finite and >= 1")
+    required_bytes = int(statevector_bytes(n) * overhead_factor)
+    if max_memory_bytes is not None:
+        if max_memory_bytes < 1:
+            raise ValueError("max_memory_bytes must be positive or None")
+        if required_bytes > max_memory_bytes:
+            raise MemoryError(
+                f"Estimated peak memory {required_bytes} bytes exceeds "
+                f"the configured budget of {max_memory_bytes} bytes"
+            )
+
     state = np.zeros(1 << n, dtype=np.complex128)
     state[0] = 1.0 + 0.0j
     for op in circuit.operations:
@@ -43,14 +81,10 @@ def simulate(circuit: Circuit) -> ComplexArray:
             raise ValueError(f"Unsupported gate: {op.gate}")
     return state
 
+
 def state_probabilities(state: ComplexArray) -> NDArray[np.float64]:
     p = np.abs(state) ** 2
     total = float(p.sum())
     if not np.isfinite(total) or total <= 0:
         raise ValueError("Invalid state norm")
     return p / total
-
-def statevector_bytes(n_qubits: int, bytes_per_complex: int = 16) -> int:
-    if n_qubits < 1 or bytes_per_complex not in (8, 16):
-        raise ValueError("Invalid qubit count or complex precision")
-    return (1 << n_qubits) * bytes_per_complex
