@@ -1,29 +1,231 @@
-# QPC — Quantum-Classical Computing for Every PC
+# QPC — Quantum-Classical Computing Platform
 
-QPC is a hardware-adaptive platform for quantum circuit simulation, quantum-inspired optimization, and verified hybrid workflows.
+**A hardware-adaptive research and engineering platform for quantum-circuit simulation and quantum-inspired computing on ordinary computers.**
 
-**Scientific boundary:** QPC does not turn classical transistors into physical qubits. It simulates quantum systems on classical hardware and may connect to external physical quantum processors.
+QPC is being developed as a universal *software platform* across CPU-based PCs first, with a capability-driven path toward GPU, distributed and external quantum-processing backends. The first milestone is a trustworthy, resource-aware CPU simulator with reproducible numerical behaviour and security-conscious engineering.
 
-## 30-day MVP
-- CPU state-vector simulator and mathematical tests
-- Hardware and memory feasibility inspection
-- Backend interface and execution metadata
-- AES-256-GCM local artifact encryption utility
-- CI, threat model, dependency audit and reproducibility rules
+> **Scientific boundary:** QPC does not convert classical transistors into physical qubits. A circuit simulated on a CPU or GPU is a classical numerical simulation of a quantum state. Execution on a physical quantum processor will be identified separately and will require an explicitly integrated provider or device.
 
-CUDA, ROCm, Metal, distributed execution, density-matrix and tensor-network engines are staged behind capability checks and are not claimed complete.
+## Project status
 
-## Install
+<details>
+<summary><strong>Implemented in the current starter milestone</strong></summary>
+
+- Python package layout and a small circuit representation.
+- CPU state-vector simulation for the **X**, **Hadamard (H)** and **controlled-X (CX/CNOT)** gates.
+- State probability calculation.
+- State-vector memory estimation and a pre-allocation memory guard.
+- Basic host inspection (operating system, machine architecture and logical CPU count; available RAM when the optional `psutil` dependency is installed).
+- Optional AES-256-GCM file encryption/decryption helper.
+- Unit tests for gate behaviour, Bell-state preparation, invalid qubit indices, memory estimates and authenticated-encryption tamper detection.
+- GitHub Actions test matrix and CodeQL workflow definitions.
+
+</details>
+
+<details>
+<summary><strong>Planned — not yet implemented or validated</strong></summary>
+
+- Backend protocol, capability registry and adaptive execution planner.
+- Measurement and sampling API with explicit random-number-generator/seed semantics.
+- GPU backends (CUDA, ROCm and Metal), distributed execution, stabilizer and tensor-network methods.
+- Density-matrix simulation, noise channels and hardware calibration interfaces.
+- External QPU provider adapters.
+- Reproducible benchmark suite, published performance baselines and power/energy measurements.
+- OS credential-store integration, managed key rotation, signed release pipeline and full security review.
+- GUI and long-running workflow orchestration.
+
+These are roadmap items, not current capabilities. No quantum advantage, cross-device performance, security certification or hardware compatibility is claimed without measured evidence.
+
+## Architecture
+
+```text
+User / Python SDK / CLI
+          |
+          v
+     Circuit model
+          |
+          v
+  Validation + preflight
+   |                |
+   v                v
+Resource estimate  Capability checks (planned)
+   |                |
+   +-------+--------+
+           |
+           v
+     Execution planner (planned)
+           |
+           v
+     Backend interface (planned)
+           |
+           +---- CPU state-vector backend (implemented)
+           +---- GPU backends (planned)
+           +---- tensor/stabilizer backends (planned)
+           +---- external QPU adapters (planned)
+           |
+           v
+   Results + run metadata (expanding)
+           |
+           v
+  Validation / benchmarks / reports
+```
+
+The CPU state-vector backend is the initial correctness reference. Optimized backends must preserve documented circuit semantics and be checked against reference results on circuits small enough for exact comparison.
+
+## Mathematical and resource model
+
+For an (n)-qubit pure state, the state vector contains (2^n) complex amplitudes:
+
+[
+|psiangle = sum_{i=0}^{2^n-1} alpha_i |i\rangle,
+qquad
+\sum_i |\alpha_i|^2 = 1.
+]
+
+With complex128 amplitudes (16 bytes each), the state-vector storage requirement is
+
+[
+M_{\mathrm{state}} = 16 \times 2^n \quad \text{bytes}.
+]
+
+The current preflight estimator uses a configurable overhead factor (default 2.5) to approximate temporary working memory:
+
+[
+M_{\mathrm{estimated}} = \lceil 2.5 \times M_{\mathrm{state}} \rceil.
+]
+
+The simulator defaults to a 1 GiB estimated-peak-memory ceiling and rejects a circuit before allocation if the estimate exceeds the configured budget. This is a conservative guard, **not** a guarantee of available physical memory; actual memory use depends on the runtime, operating system and NumPy implementation. Users may explicitly set another budget through the Python API.
+
+## Requirements
+
+- Python 3.11 or newer.
+- NumPy (installed as a core dependency).
+- Optional extras:
+  - `dev`: pytest, coverage, Ruff, mypy and Hypothesis.
+  - `security`: cryptography and Argon2 package dependencies. The current file-encryption helper uses the cryptography package; Argon2 integration is not yet implemented.
+  - `hardware`: psutil for available-memory reporting.
+
+## Installation
+
+### Windows PowerShell
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,security,hardware]"
+```
+
+### Linux / macOS
+
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS:
+python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev,security]"
-pytest
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev,security,hardware]"
+```
+
+If PowerShell blocks activation, use the platform's approved virtual-environment activation policy or invoke the environment's Python executable directly.
+
+## Quick start
+
+Inspect the host:
+
+```bash
 qpc doctor
 ```
 
-Read SECURITY.md and docs/security/. Never commit credentials, keys, private circuits or local data. Encryption protects data at rest; it does not make software impossible to reverse engineer.
+Estimate state-vector memory for a circuit size:
 
-No quantum advantage claims without evidence. Every benchmark must record hardware, software, precision, seed and method.
+```bash
+qpc estimate --qubits 20
+```
+
+Run a circuit from Python:
+
+```python
+from qpc.circuit import Circuit
+from qpc.simulation.statevector import simulate, state_probabilities
+
+# Prepare a two-qubit Bell state: (|00> + |11>) / sqrt(2)
+bell = Circuit(2).h(0).cx(0, 1)
+state = simulate(bell)
+probabilities = state_probabilities(state)
+
+print(state)
+print(probabilities)  # approximately [0.5, 0.0, 0.0, 0.5]
+```
+
+Run tests:
+
+```bash
+python -m pytest -q
+ruff check .
+```
+
+## Security and privacy
+
+Security is a design requirement, but this project is not yet security-certified.
+
+- **Local artifact encryption:** the optional helper uses AES-256-GCM with a fresh 96-bit nonce and authenticated associated data. The caller must supply and securely store a 32-byte key.
+- **Key management:** the helper does not yet provide a production key vault, password-based key derivation, key rotation, backup or recovery. Do not hard-code keys or commit them to the repository.
+- **Transport:** any future network/provider integration must use correctly validated TLS and must not disable certificate verification.
+- **Supply chain:** dependency auditing, SBOM generation, secret scanning, signed releases and build provenance are planned controls; do not assume they are already active.
+- **Reverse engineering:** no software distributed to a machine controlled by its recipient can be guaranteed impossible to inspect or reverse engineer. QPC's goal is to protect sensitive data and release integrity, reduce attack surface and make tampering detectable—not to promise impossible secrecy.
+- **Data minimization:** telemetry is off by default. Do not upload private circuits, datasets, keys or logs without explicit authorization.
+
+See [SECURITY.md](SECURITY.md), [the threat model](docs/security/THREAT_MODEL.md) and [data handling policy](docs/security/DATA_HANDLING.md).
+
+## Testing and research integrity
+
+Every correctness or performance claim must be reproducible. Record the circuit, seed, backend, precision, hardware, operating system, dependency versions, run configuration and measurement method. Compare optimized backends with the CPU reference where feasible. Report failed and inconclusive experiments, not only favourable results.
+
+The current CI workflow defines a Windows/Linux/macOS and Python-version matrix. A workflow definition is not proof that every matrix job has passed; check the repository's [Actions runs](https://github.com/BurhanAbdullah/QPC/actions) for live status.
+
+## 30-day execution plan
+
+| Period | Main deliverable |
+|---|---|
+| Days 1–3 | Repository baseline, architecture, threat model, circuit representation and CPU simulator |
+| Days 4–7 | Gate expansion, measurement semantics, numerical/property tests and reference comparisons |
+| Days 8–11 | Hardware inspection, memory feasibility and safe resource preflight |
+| Days 12–15 | Backend contract, capability registry and adaptive execution planning |
+| Days 16–19 | Encryption hardening, secret/dependency checks, SBOM and security review |
+| Days 20–23 | Reproducible benchmark suite, raw results and hardware metadata |
+| Days 24–27 | Windows/Linux/macOS packaging and installation verification |
+| Days 28–30 | Release-candidate validation, documentation and v0.1.0 acceptance review |
+
+The detailed schedule is in [docs/30_DAY_PLAN.md](docs/30_DAY_PLAN.md). Work is tracked in [GitHub Issues](https://github.com/BurhanAbdullah/QPC/issues).
+
+## Repository layout
+
+```text
+QPC/
+├── .github/workflows/       # CI and CodeQL workflow definitions
+├── docs/
+│   ├── security/            # Threat model and data handling
+│   ├── ARCHITECTURE.md
+│   ├── 30_DAY_PLAN.md
+│   └── RESEARCH_INTEGRITY.md
+├── src/qpc/
+│   ├── circuit.py           # Circuit representation and validation
+│   ├── cli.py               # qpc command-line interface
+│   ├── resources.py         # Host inspection and memory estimates
+│   ├── security/            # Local artifact encryption helper
+│   └── simulation/          # CPU state-vector simulator
+├── tests/
+└── pyproject.toml
+```
+
+## Contributing
+
+1. Open or review an issue before starting a substantial change.
+2. Keep changes focused and include tests.
+3. Preserve the distinction between classical simulation and physical QPU execution.
+4. Include reproducibility metadata for numerical and performance results.
+5. Never commit credentials, private datasets, generated secrets or unlicensed third-party code.
+6. Do not weaken CI checks to make a change appear green.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
