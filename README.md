@@ -74,19 +74,19 @@ The CPU state-vector backend is the initial correctness reference. Optimized bac
 
 ## Mathematical and resource model
 
-For an (n)-qubit pure state, the state vector contains (2^n) complex amplitudes:
+For an \(n\)-qubit pure state, the state vector contains \(2^n\) complex amplitudes:
 
-[
-|psiangle = sum_{i=0}^{2^n-1} alpha_i |i\rangle,
-qquad
+\[
+|\psi\rangle = \sum_{i=0}^{2^n-1} \alpha_i |i\rangle,
+\qquad
 \sum_i |\alpha_i|^2 = 1.
-]
+\]
 
 With complex128 amplitudes (16 bytes each), the state-vector storage requirement is
 
-[
+\[
 M_{\mathrm{state}} = 16 \times 2^n \quad \text{bytes}.
-]
+\]
 
 The current preflight estimator uses a configurable overhead factor (default 2.5) to approximate temporary working memory:
 
