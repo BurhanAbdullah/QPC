@@ -25,6 +25,10 @@ CPUStatevectorBackend
 BackendResult + execution metadata
 ```
 
+## Circuit interchange and identity
+
+Circuit schema version 1 is represented as JSON-compatible data containing the qubit count and ordered gate operations. Deserialization passes every operation through the same validation path as programmatic circuit construction. The canonical JSON representation is hashed with SHA-256; this fingerprint identifies the ordered circuit definition, not its semantic equivalence class. Backend run metadata records the fingerprint for traceability.
+
 ## Backend contract
 
 `ExecutionBackend` defines a stable `run` interface and exposes `BackendCapabilities`. The initial `CPUStatevectorBackend` is the numerical reference implementation. It reports `backend_type=classical_simulation` and `is_physical_qpu=false`; this distinction must remain explicit in logs, benchmarks and user interfaces.
