@@ -27,8 +27,7 @@ QPC is being developed as a universal *software platform* across CPU-based PCs f
 <details>
 <summary><strong>Planned — not yet implemented or validated</strong></summary>
 
-- Capability registry and adaptive execution planner.
-- Measurement sampling with user-supplied integer seeds; cross-version NumPy bitstream stability is not promised.
+- Capability-driven backend registry and adaptive execution planner.
 - GPU backends (CUDA, ROCm and Metal), distributed execution, stabilizer and tensor-network methods.
 - Density-matrix simulation, noise channels and hardware calibration interfaces.
 - External QPU provider adapters.
@@ -58,7 +57,7 @@ Resource estimate  Capability checks (planned)
      Execution planner (planned)
            |
            v
-     Backend interface (planned)
+     Backend interface (implemented)
            |
            +---- CPU state-vector backend (implemented)
            +---- GPU backends (planned)
