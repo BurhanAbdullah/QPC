@@ -1,5 +1,5 @@
-from cryptography.exceptions import InvalidTag
 import pytest
+from cryptography.exceptions import InvalidTag
 
 from qpc.security.crypto import decrypt_file, encrypt_file
 
