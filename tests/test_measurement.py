@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
+from qpc.circuit import Circuit
 from qpc.simulation.measurement import counts_total, sample_counts
 from qpc.simulation.statevector import simulate
-from qpc.circuit import Circuit
 
 
 def test_seeded_measurement_is_repeatable():
