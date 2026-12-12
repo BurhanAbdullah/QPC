@@ -75,7 +75,7 @@ The CPU state-vector backend is the initial correctness reference. Optimized bac
 
 ## Execution and measurement API
 
-The `CPUStatevectorBackend` implements the initial backend contract. `get_backend("cpu-statevector")` returns this classical simulator; unknown backend identifiers fail explicitly rather than silently falling back. A run returns the exact state vector, optional sampled counts, and metadata that labels the execution as a classical simulation (not a physical QPU run).
+Circuit objects can be serialized with `Circuit.to_dict()` using schema version 1, reconstructed through validated `Circuit.from_dict()` input, and assigned a stable SHA-256 fingerprint through `Circuit.fingerprint()`. The backend includes that fingerprint in every run result so benchmark records can identify the exact circuit definition. The `CPUStatevectorBackend` implements the initial backend contract. `get_backend("cpu-statevector")` returns this classical simulator; unknown backend identifiers fail explicitly rather than silently falling back. A run returns the exact state vector, optional sampled counts, and metadata that labels the execution as a classical simulation (not a physical QPU run).
 
 ```python
 from qpc.backends import get_backend
