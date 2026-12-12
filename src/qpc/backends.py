@@ -43,7 +43,8 @@ class ExecutionBackend(Protocol):
         shots: int | None = None,
         seed: int | None = None,
         max_memory_bytes: int | None = DEFAULT_MEMORY_BUDGET_BYTES,
-    ) -> BackendResult: ...
+    ) -> BackendResult:
+        ...
 
 
 class CPUStatevectorBackend:
