@@ -19,6 +19,7 @@ def test_cpu_backend_returns_exact_state_and_seeded_counts():
     assert result.metadata["backend_type"] == "classical_simulation"
     assert result.metadata["is_physical_qpu"] is False
     assert result.metadata["seed"] == 42
+    assert result.metadata["circuit_sha256"] == Circuit(2).h(0).cx(0, 1).fingerprint()
 
 
 def test_backend_rejects_invalid_shots():
