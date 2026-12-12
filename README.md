@@ -13,11 +13,13 @@ QPC is being developed as a universal *software platform* across CPU-based PCs f
 
 - Python package layout and a small circuit representation.
 - CPU state-vector simulation for the **X**, **Hadamard (H)** and **controlled-X (CX/CNOT)** gates.
-- State probability calculation.
+- State probability calculation with finite-state and normalization checks.
+- Computational-basis sampling with explicit shot counts, seeded reproducibility and documented bit ordering.
+- A typed execution-backend contract and CPU reference backend with run metadata.
 - State-vector memory estimation and a pre-allocation memory guard.
 - Basic host inspection (operating system, machine architecture and logical CPU count; available RAM when the optional `psutil` dependency is installed).
 - Optional AES-256-GCM file encryption/decryption helper.
-- Unit tests for gate behaviour, Bell-state preparation, invalid qubit indices, memory estimates and authenticated-encryption tamper detection.
+- Unit tests for gate behaviour, Bell-state sampling, seeded measurement, circuit serialization/fingerprints, invalid inputs, memory estimates and authenticated-encryption tamper detection.
 - GitHub Actions test matrix and CodeQL workflow definitions.
 
 </details>
@@ -25,8 +27,7 @@ QPC is being developed as a universal *software platform* across CPU-based PCs f
 <details>
 <summary><strong>Planned — not yet implemented or validated</strong></summary>
 
-- Backend protocol, capability registry and adaptive execution planner.
-- Measurement and sampling API with explicit random-number-generator/seed semantics.
+- Capability-driven backend registry and adaptive execution planner.
 - GPU backends (CUDA, ROCm and Metal), distributed execution, stabilizer and tensor-network methods.
 - Density-matrix simulation, noise channels and hardware calibration interfaces.
 - External QPU provider adapters.
@@ -56,7 +57,7 @@ Resource estimate  Capability checks (planned)
      Execution planner (planned)
            |
            v
-     Backend interface (planned)
+     Backend interface (implemented)
            |
            +---- CPU state-vector backend (implemented)
            +---- GPU backends (planned)
@@ -71,6 +72,22 @@ Resource estimate  Capability checks (planned)
 ```
 
 The CPU state-vector backend is the initial correctness reference. Optimized backends must preserve documented circuit semantics and be checked against reference results on circuits small enough for exact comparison.
+
+## Execution and measurement API
+
+Circuit objects can be serialized with `Circuit.to_dict()` using schema version 1, reconstructed through validated `Circuit.from_dict()` input, and assigned a stable SHA-256 fingerprint through `Circuit.fingerprint()`. The backend includes that fingerprint in every run result so benchmark records can identify the exact circuit definition. The `CPUStatevectorBackend` implements the initial backend contract. `get_backend("cpu-statevector")` returns this classical simulator; unknown backend identifiers fail explicitly rather than silently falling back. A run returns the exact state vector, optional sampled counts, and metadata that labels the execution as a classical simulation (not a physical QPU run).
+
+```python
+from qpc.backends import get_backend
+from qpc.circuit import Circuit
+
+backend = get_backend("cpu-statevector")
+result = backend.run(Circuit(2).h(0).cx(0, 1), shots=10_000, seed=2026)
+print(result.counts)  # reproducible for the same NumPy RNG implementation
+print(result.metadata)
+```
+
+Measurement bitstrings use qubit 0 as the most-significant/leftmost bit, consistent with the circuit simulator's gate indexing. Counts include observed outcomes only; their values sum to the requested number of shots.
 
 ## Mathematical and resource model
 
@@ -208,11 +225,12 @@ QPC/
 │   ├── 30_DAY_PLAN.md
 │   └── RESEARCH_INTEGRITY.md
 ├── src/qpc/
+│   ├── backends.py          # Backend contract and CPU reference backend
 │   ├── circuit.py           # Circuit representation and validation
 │   ├── cli.py               # qpc command-line interface
 │   ├── resources.py         # Host inspection and memory estimates
 │   ├── security/            # Local artifact encryption helper
-│   └── simulation/          # CPU state-vector simulator
+│   └── simulation/          # CPU simulator and measurement sampler
 ├── tests/
 └── pyproject.toml
 ```

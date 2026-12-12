@@ -9,6 +9,7 @@ def test_estimator():
     assert r["estimated_peak_bytes"] == 2 * 16 * 2**10
 
 
-def test_invalid_overhead():
+@pytest.mark.parametrize("factor", [0.5, float("nan"), float("inf"), True])
+def test_invalid_overhead(factor):
     with pytest.raises(ValueError):
-        estimate_statevector(10, 0.5)
+        estimate_statevector(10, factor)
