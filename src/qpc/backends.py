@@ -85,6 +85,7 @@ class CPUStatevectorBackend:
                 "is_physical_qpu": False,
                 "n_qubits": circuit.n_qubits,
                 "gate_count": len(circuit.operations),
+                "circuit_sha256": circuit.fingerprint(),
                 "shots": shots,
                 "seed": seed,
                 "precision": "complex128",
