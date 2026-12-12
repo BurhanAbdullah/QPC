@@ -68,6 +68,7 @@ class Circuit:
         """Build a validated circuit from schema version 1 data."""
         if (
             isinstance(payload.get("schema_version"), bool)
+            or not isinstance(payload.get("schema_version"), int)
             or payload.get("schema_version") != 1
         ):
             raise ValueError("Unsupported circuit schema_version")
