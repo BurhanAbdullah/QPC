@@ -25,3 +25,8 @@ def test_malformed_operation_is_rejected():
     payload = {"schema_version": 1, "n_qubits": 1, "operations": [{"gate": "swap"}]}
     with pytest.raises(ValueError, match="invalid gate or qubits"):
         Circuit.from_dict(payload)
+
+
+def test_non_integer_schema_version_is_rejected():
+    with pytest.raises(ValueError, match="schema_version"):
+        Circuit.from_dict({"schema_version": 1.0, "n_qubits": 1, "operations": []})
