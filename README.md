@@ -19,7 +19,7 @@ QPC is being developed as a universal *software platform* across CPU-based PCs f
 - State-vector memory estimation and a pre-allocation memory guard.
 - Basic host inspection (operating system, machine architecture and logical CPU count; available RAM when the optional `psutil` dependency is installed).
 - Optional AES-256-GCM file encryption/decryption helper.
-- Unit tests for gate behaviour, Bell-state preparation, invalid qubit indices, memory estimates and authenticated-encryption tamper detection.
+- Unit tests for gate behaviour, Bell-state sampling, seeded measurement, circuit serialization/fingerprints, invalid inputs, memory estimates and authenticated-encryption tamper detection.
 - GitHub Actions test matrix and CodeQL workflow definitions.
 
 </details>
@@ -225,6 +225,7 @@ QPC/
 │   ├── 30_DAY_PLAN.md
 │   └── RESEARCH_INTEGRITY.md
 ├── src/qpc/
+│   ├── backends.py          # Backend contract and CPU reference backend
 │   ├── circuit.py           # Circuit representation and validation
 │   ├── cli.py               # qpc command-line interface
 │   ├── resources.py         # Host inspection and memory estimates
