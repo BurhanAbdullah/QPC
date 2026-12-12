@@ -46,6 +46,7 @@ def statevector_bytes(n_qubits: int, bytes_per_complex: int = 16) -> int:
         or n_qubits < 1
         or n_qubits > 62
         or isinstance(bytes_per_complex, bool)
+        or not isinstance(bytes_per_complex, int)
         or bytes_per_complex not in (8, 16)
     ):
         raise ValueError("Qubit count must be 1..62 and precision must be 8 or 16 bytes")
