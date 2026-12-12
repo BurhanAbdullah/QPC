@@ -66,7 +66,10 @@ class Circuit:
     @classmethod
     def from_dict(cls, payload: Mapping[str, object]) -> Circuit:
         """Build a validated circuit from schema version 1 data."""
-        if payload.get("schema_version") != 1:
+        if (
+            isinstance(payload.get("schema_version"), bool)
+            or payload.get("schema_version") != 1
+        ):
             raise ValueError("Unsupported circuit schema_version")
         n_qubits = payload.get("n_qubits")
         operations = payload.get("operations")
