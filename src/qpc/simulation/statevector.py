@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -38,7 +40,14 @@ def apply_cx(state: ComplexArray, control: int, target: int, n: int) -> None:
 
 def statevector_bytes(n_qubits: int, bytes_per_complex: int = 16) -> int:
     # Cap the exponent before shifting so hostile inputs cannot create huge integers.
-    if n_qubits < 1 or n_qubits > 62 or bytes_per_complex not in (8, 16):
+    if (
+        isinstance(n_qubits, bool)
+        or not isinstance(n_qubits, int)
+        or n_qubits < 1
+        or n_qubits > 62
+        or isinstance(bytes_per_complex, bool)
+        or bytes_per_complex not in (8, 16)
+    ):
         raise ValueError("Qubit count must be 1..62 and precision must be 8 or 16 bytes")
     return (1 << n_qubits) * bytes_per_complex
 
@@ -56,17 +65,25 @@ def simulate(
     resource limits independently.
     """
     n = circuit.n_qubits
-    if overhead_factor < 1 or not np.isfinite(overhead_factor):
+    if (
+        isinstance(overhead_factor, bool)
+        or not isinstance(overhead_factor, (int, float))
+        or not math.isfinite(overhead_factor)
+        or overhead_factor < 1
+    ):
         raise ValueError("overhead_factor must be finite and >= 1")
-    required_bytes = int(statevector_bytes(n) * overhead_factor)
-    if max_memory_bytes is not None:
-        if max_memory_bytes < 1:
-            raise ValueError("max_memory_bytes must be positive or None")
-        if required_bytes > max_memory_bytes:
-            raise MemoryError(
-                f"Estimated peak memory {required_bytes} bytes exceeds "
-                f"the configured budget of {max_memory_bytes} bytes"
-            )
+    if max_memory_bytes is not None and (
+        isinstance(max_memory_bytes, bool)
+        or not isinstance(max_memory_bytes, int)
+        or max_memory_bytes < 1
+    ):
+        raise ValueError("max_memory_bytes must be a positive integer or None")
+    required_bytes = math.ceil(statevector_bytes(n) * overhead_factor)
+    if max_memory_bytes is not None and required_bytes > max_memory_bytes:
+        raise MemoryError(
+            f"Estimated peak memory {required_bytes} bytes exceeds "
+            f"the configured budget of {max_memory_bytes} bytes"
+        )
 
     state = np.zeros(1 << n, dtype=np.complex128)
     state[0] = 1.0 + 0.0j
@@ -83,8 +100,15 @@ def simulate(
 
 
 def state_probabilities(state: ComplexArray) -> NDArray[np.float64]:
-    p = np.abs(state) ** 2
-    total = float(p.sum())
-    if not np.isfinite(total) or total <= 0:
+    amplitudes = np.asarray(state, dtype=np.complex128)
+    if amplitudes.ndim != 1 or amplitudes.size < 2:
+        raise ValueError("State must be a one-dimensional vector of length >= 2")
+    if amplitudes.size & (amplitudes.size - 1):
+        raise ValueError("State vector length must be a power of two")
+    if not np.all(np.isfinite(amplitudes)):
+        raise ValueError("State amplitudes must be finite")
+    probabilities = np.abs(amplitudes) ** 2
+    total = float(probabilities.sum())
+    if not math.isfinite(total) or total <= 0:
         raise ValueError("Invalid state norm")
-    return p / total
+    return probabilities / total
