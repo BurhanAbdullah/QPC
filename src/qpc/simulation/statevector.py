@@ -68,7 +68,7 @@ def simulate(
     if (
         isinstance(overhead_factor, bool)
         or not isinstance(overhead_factor, (int, float))
-        or not math.isfinite(overhead_factor)
+        or (isinstance(overhead_factor, float) and not math.isfinite(overhead_factor))
         or overhead_factor < 1
     ):
         raise ValueError("overhead_factor must be finite and >= 1")
@@ -78,7 +78,10 @@ def simulate(
         or max_memory_bytes < 1
     ):
         raise ValueError("max_memory_bytes must be a positive integer or None")
-    required_bytes = math.ceil(statevector_bytes(n) * overhead_factor)
+    estimated_bytes = statevector_bytes(n) * overhead_factor
+    if isinstance(estimated_bytes, float) and not math.isfinite(estimated_bytes):
+        raise ValueError("Estimated memory requirement exceeds numeric range")
+    required_bytes = math.ceil(estimated_bytes)
     if max_memory_bytes is not None and required_bytes > max_memory_bytes:
         raise MemoryError(
             f"Estimated peak memory {required_bytes} bytes exceeds "
