@@ -124,6 +124,28 @@ The simulator defaults to a 1 GiB estimated-peak-memory ceiling and rejects a ci
 
 ## Installation
 
+### Download a ready-to-install package
+
+When a version is published, download the `.whl` file from the [QPC GitHub Releases page](https://github.com/BurhanAbdullah/QPC/releases), then install it in a virtual environment:
+
+```bash
+python -m pip install ./qpc-0.1.0-py3-none-any.whl
+qpc --version
+qpc doctor
+```
+
+The release workflow builds the wheel and source archive and attaches SHA-256 checksums. Until the first tagged release is published, use the source-install instructions below. The project is not yet published on PyPI, so `pip install qpc` is not currently the supported installation method.
+
+### Install from source (current development version)
+
+```bash
+git clone https://github.com/BurhanAbdullah/QPC.git
+cd QPC
+python -m pip install .
+```
+
+For contributors, install development dependencies with `python -m pip install -e ".[dev,security,hardware]"`.
+
 ### Windows PowerShell
 
 ```powershell
@@ -145,6 +167,15 @@ python -m pip install -e ".[dev,security,hardware]"
 If PowerShell blocks activation, use the platform's approved virtual-environment activation policy or invoke the environment's Python executable directly.
 
 ## Quick start
+
+Validate and execute the included Bell-state example:
+
+```bash
+qpc validate examples/bell.json
+qpc run examples/bell.json --shots 10000 --seed 2026 --output bell-results.json
+```
+
+The JSON result contains the circuit fingerprint, backend identity, simulation-vs-QPU flag, shot/seed metadata, sampled counts and non-zero basis probabilities. The command uses classical CPU simulation.
 
 Inspect the host:
 
