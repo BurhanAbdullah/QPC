@@ -119,7 +119,7 @@ The simulator defaults to a 1 GiB estimated-peak-memory ceiling and rejects a ci
 - NumPy (installed as a core dependency).
 - Optional extras:
   - `dev`: pytest, coverage, Ruff, mypy and Hypothesis.
-  - `security`: cryptography and Argon2 package dependencies. The current file-encryption helper uses the cryptography package; Argon2 integration is not yet implemented.
+  - `security`: cryptography for the AES-GCM file-encryption helper.
   - `hardware`: psutil for available-memory reporting.
 
 ## Installation
