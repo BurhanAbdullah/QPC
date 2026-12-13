@@ -1,5 +1,5 @@
-import tomllib
 from pathlib import Path
+import tomllib
 
 from qpc import __version__
 
