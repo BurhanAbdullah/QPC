@@ -28,8 +28,9 @@ jobs:
           python -m venv /tmp/qpc-wheel-test
           /tmp/qpc-wheel-test/bin/python -m pip install dist/*.whl
           /tmp/qpc-wheel-test/bin/qpc --version
-          /tmp/qpc-wheel-test/bin/qpc validate examples/bell.json
-          /tmp/qpc-wheel-test/bin/qpc run examples/bell.json --shots 100 --seed 7
+          /tmp/qpc-wheel-test/bin/qpc example bell --output /tmp/bell.json
+          /tmp/qpc-wheel-test/bin/qpc validate /tmp/bell.json
+          /tmp/qpc-wheel-test/bin/qpc run /tmp/bell.json --shots 100 --seed 7
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
