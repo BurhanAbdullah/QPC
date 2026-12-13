@@ -249,8 +249,9 @@ The detailed schedule is in [docs/30_DAY_PLAN.md](docs/30_DAY_PLAN.md). Work is 
 
 ```text
 QPC/
-├── .github/workflows/       # CI and CodeQL workflow definitions
+├── .github/workflows/       # CI, build, release and CodeQL workflows
 ├── docs/
+│   ├── INSTALLATION.md      # End-user install guide
 │   ├── security/            # Threat model and data handling
 │   ├── ARCHITECTURE.md
 │   ├── 30_DAY_PLAN.md
@@ -262,6 +263,7 @@ QPC/
 │   ├── resources.py         # Host inspection and memory estimates
 │   ├── security/            # Local artifact encryption helper
 │   └── simulation/          # CPU simulator and measurement sampler
+├── examples/                # Portable example circuit JSON files
 ├── tests/
 └── pyproject.toml
 ```
