@@ -37,3 +37,11 @@ def test_invalid_shots_are_rejected(shots):
 def test_invalid_seed_is_rejected(seed):
     with pytest.raises(ValueError):
         sample_counts(np.array([1, 0], dtype=np.complex128), 10, seed=seed)
+
+
+def test_shot_count_above_int64_range_is_rejected():
+    with pytest.raises(ValueError, match="int64"):
+        sample_counts(
+            np.array([1, 0], dtype=np.complex128),
+            np.iinfo(np.int64).max + 1,
+        )
