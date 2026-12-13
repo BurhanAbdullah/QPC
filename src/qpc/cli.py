@@ -78,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
                 seed=args.seed,
                 max_memory_bytes=args.max_memory_mib * 1024 * 1024,
             )
-            probabilities = state_probabilities(execution.statevector)  # type: ignore[arg-type]
+            if execution.statevector is None:
+                raise ValueError("Selected backend did not return a state vector")
+            probabilities = state_probabilities(execution.statevector)
             result = {
                 "metadata": execution.metadata,
                 "counts": execution.counts,
@@ -96,7 +98,10 @@ def main(argv: list[str] | None = None) -> int:
 
     rendered = json.dumps(result, indent=2, sort_keys=True)
     if getattr(args, "output", None):
-        args.output.write_text(rendered + "\n", encoding="utf-8")
+        try:
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        except OSError as exc:
+            parser.error(f"Cannot write result file {args.output}: {exc}")
     else:
         print(rendered)
     return 0
