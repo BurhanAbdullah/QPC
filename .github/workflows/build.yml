@@ -1,0 +1,39 @@
+name: Build distributions
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build frontend
+        run: python -m pip install --upgrade build
+      - name: Build wheel and source distribution
+        run: python -m build
+      - name: Check distribution metadata
+        run: |
+          python -m pip install --upgrade twine
+          python -m twine check dist/*
+      - name: Install wheel in isolated target
+        run: |
+          python -m venv /tmp/qpc-wheel-test
+          /tmp/qpc-wheel-test/bin/python -m pip install dist/*.whl
+          /tmp/qpc-wheel-test/bin/qpc --version
+          /tmp/qpc-wheel-test/bin/qpc example bell --output /tmp/bell.json
+          /tmp/qpc-wheel-test/bin/qpc validate /tmp/bell.json
+          /tmp/qpc-wheel-test/bin/qpc run /tmp/bell.json --shots 100 --seed 7
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qpc-python-distributions
+          path: dist/*
+          if-no-files-found: error

@@ -43,3 +43,19 @@ def test_simulation_rejects_budget_before_allocation():
 def test_statevector_size_rejects_extreme_input():
     with pytest.raises(ValueError):
         statevector_bytes(10_000)
+
+
+@pytest.mark.parametrize("factor", [float("nan"), float("inf"), 0.5, True])
+def test_simulation_rejects_invalid_overhead(factor):
+    with pytest.raises(ValueError):
+        simulate(Circuit(1), overhead_factor=factor)
+
+
+def test_state_probabilities_rejects_nonfinite_amplitudes():
+    with pytest.raises(ValueError, match="finite"):
+        state_probabilities(np.array([1.0, np.nan], dtype=np.complex128))
+
+
+def test_state_probabilities_rejects_non_power_of_two_length():
+    with pytest.raises(ValueError, match="power of two"):
+        state_probabilities(np.ones(3, dtype=np.complex128))
