@@ -38,6 +38,10 @@ def _build_parser() -> argparse.ArgumentParser:
     estimate = sub.add_parser("estimate", help="Estimate state-vector memory requirements")
     estimate.add_argument("--qubits", type=int, required=True)
 
+    example = sub.add_parser("example", help="Write a built-in example circuit")
+    example.add_argument("name", choices=["bell"])
+    example.add_argument("--output", type=Path, help="Write the example to this path")
+
     validate = sub.add_parser("validate", help="Validate a circuit JSON file")
     validate.add_argument("circuit", type=Path)
 
@@ -59,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
             result = hardware_dict()
         elif args.command == "estimate":
             result = estimate_statevector(args.qubits)
+        elif args.command == "example":
+            example_circuit = Circuit(2).h(0).cx(0, 1)
+            result = example_circuit.to_dict()
         elif args.command == "validate":
             circuit = _load_circuit(args.circuit)
             result = {
