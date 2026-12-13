@@ -52,8 +52,9 @@ ruff check .
 ## First simulation
 
 ```bash
-qpc validate examples/bell.json
-qpc run examples/bell.json --shots 10000 --seed 2026 --output bell-results.json
+qpc example bell --output bell.json
+qpc validate bell.json
+qpc run bell.json --shots 10000 --seed 2026 --output bell-results.json
 ```
 
 The included example prepares a two-qubit Bell state. The output JSON records sampled counts, probabilities, circuit fingerprint, backend and seed. This is a classical simulation, not execution on a physical quantum processor.
@@ -63,6 +64,7 @@ The included example prepares a two-qubit Bell state. The output JSON records sa
 - `qpc --version`: print the installed version.
 - `qpc doctor`: inspect the host operating system and CPU.
 - `qpc estimate --qubits N`: estimate state-vector memory for N qubits.
+- `qpc example bell --output FILE.json`: create a Bell-state circuit file.
 - `qpc validate FILE.json`: validate a schema-version-1 circuit file.
 - `qpc run FILE.json --shots N --seed S`: simulate and sample a circuit.
 - `qpc run FILE.json --output result.json`: write a machine-readable result file.
