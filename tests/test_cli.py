@@ -64,3 +64,12 @@ def test_run_rejects_invalid_memory_budget(tmp_path):
     with pytest.raises(SystemExit) as exc:
         main(["run", str(circuit), "--max-memory-mib", "0"])
     assert exc.value.code == 2
+
+
+def test_example_command_writes_bell_circuit(tmp_path):
+    circuit_path = tmp_path / "bell.json"
+    assert main(["example", "bell", "--output", str(circuit_path)]) == 0
+    payload = json.loads(circuit_path.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == 1
+    assert payload["n_qubits"] == 2
+    assert [op["gate"] for op in payload["operations"]] == ["h", "cx"]
