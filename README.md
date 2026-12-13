@@ -171,11 +171,12 @@ If PowerShell blocks activation, use the platform's approved virtual-environment
 Validate and execute the included Bell-state example:
 
 ```bash
-qpc validate examples/bell.json
-qpc run examples/bell.json --shots 10000 --seed 2026 --output bell-results.json
+qpc example bell --output bell.json
+qpc validate bell.json
+qpc run bell.json --shots 10000 --seed 2026 --output bell-results.json
 ```
 
-The JSON result contains the circuit fingerprint, backend identity, simulation-vs-QPU flag, shot/seed metadata, sampled counts and non-zero basis probabilities. The command uses classical CPU simulation.
+The built-in example command writes a portable Bell-state circuit file, so the workflow works from a wheel installation without cloning the source repository. The JSON result contains the circuit fingerprint, backend identity, simulation-vs-QPU flag, shot/seed metadata, sampled counts and non-zero basis probabilities. The command uses classical CPU simulation.
 
 Inspect the host:
 
