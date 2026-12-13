@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "n_qubits": 2,
+  "operations": [
+    {"gate": "h", "qubits": [0]},
+    {"gate": "cx", "qubits": [0, 1]}
+  ]
+}
