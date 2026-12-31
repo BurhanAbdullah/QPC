@@ -17,9 +17,7 @@ def test_hadamard_probabilities():
 
 def test_bell_state():
     expected = [1 / np.sqrt(2), 0, 0, 1 / np.sqrt(2)]
-    np.testing.assert_allclose(
-        simulate(Circuit(2).h(0).cx(0, 1)), expected, atol=1e-12
-    )
+    np.testing.assert_allclose(simulate(Circuit(2).h(0).cx(0, 1)), expected, atol=1e-12)
 
 
 def test_x_gate():
