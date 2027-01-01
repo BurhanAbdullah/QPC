@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>QPC: a quantum circuit simulator for your computer</title>
+<meta name="description" content="QPC is a fast, safe quantum circuit simulator for Windows, macOS and Linux. It runs on your CPU and sends nothing over the network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23134e4a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%235eead4' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%235eead4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="QPC home">QPC</a>
+    <nav aria-label="Main">
+      <a href="#install">Install</a>
+      <a href="#try">Try it</a>
+      <a href="#use">Use it</a>
+      <a href="#security">Security</a>
+      <a href="https://github.com/BurhanAbdullah/QPC" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap" id="top">
+  <h1>Simulate quantum circuits on your own computer.</h1>
+  <p class="lead">QPC is a fast, safe state-vector simulator for Windows, macOS and Linux. It runs on your CPU, keeps your circuits on your machine and sends nothing over the network.</p>
+  <p class="actions">
+    <a class="btn primary" href="#install">Install QPC</a>
+    <a class="btn" href="#try">Try it in your browser</a>
+  </p>
+  <p class="note">QPC simulates quantum states with classical math. It does not run on quantum hardware.</p>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install</h2>
+  <p>Pick your system. Each installer needs Python 3.11 or newer and no administrator rights. It checks a SHA-256 checksum before it installs anything.</p>
+  <div class="tabs" role="tablist" aria-label="Operating system" id="os-tabs">
+    <button role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="false" data-os="windows">Windows</button>
+    <button role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="false" data-os="macos">macOS</button>
+    <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" data-os="linux">Linux</button>
+  </div>
+  <div class="panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows">
+    <p>Open PowerShell and run:</p>
+    <div class="code"><pre><code>irm https://burhanabdullah.github.io/QPC/install.ps1 | iex</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="small">No Python? Download the single-file program <a href="https://github.com/BurhanAbdullah/QPC/releases/latest/download/qpc-windows-x64.exe" rel="noopener">qpc-windows-x64.exe</a> and run it from a terminal.</p>
+  </div>
+  <div class="panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos">
+    <p>Open Terminal and run:</p>
+    <div class="code"><pre><code>curl -fsSL https://burhanabdullah.github.io/QPC/install.sh | sh</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="small">No Python? Download <a href="https://github.com/BurhanAbdullah/QPC/releases/latest/download/qpc-macos-arm64" rel="noopener">qpc-macos-arm64</a> for Apple silicon or <a href="https://github.com/BurhanAbdullah/QPC/releases/latest/download/qpc-macos-x64" rel="noopener">qpc-macos-x64</a> for Intel, then run <code>chmod +x</code> on it.</p>
+  </div>
+  <div class="panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+    <p>Open a terminal and run:</p>
+    <div class="code"><pre><code>curl -fsSL https://burhanabdullah.github.io/QPC/install.sh | sh</code></pre><button class="copy" type="button">Copy</button></div>
+    <p class="small">No Python? Download <a href="https://github.com/BurhanAbdullah/QPC/releases/latest/download/qpc-linux-x64" rel="noopener">qpc-linux-x64</a>, then run <code>chmod +x</code> on it.</p>
+  </div>
+  <p>Prefer to read the script before you run it? Open <a href="install.sh">install.sh</a> or <a href="install.ps1">install.ps1</a> first. Each one is short and has no hidden steps. Check it worked with <code>qpc doctor</code>. To remove QPC, run the same installer with <code>--uninstall</code> (Windows: <code>-Uninstall</code>).</p>
+  <p>Every release lists a <code>SHA256SUMS</code> file and carries a build attestation from GitHub Actions. Verify a download with <code>gh attestation verify FILE --repo BurhanAbdullah/QPC</code>.</p>
+</section>
+
+<section class="wrap" id="try">
+  <h2>Try it in your browser</h2>
+  <p>This demo runs the same math as the program, up to 12 qubits, entirely in this page. One gate per line or separated by semicolons. Qubit 0 is the leftmost bit.</p>
+  <form class="demo" id="demo" autocomplete="off">
+    <div class="row">
+      <label for="preset">Example</label>
+      <select id="preset">
+        <option value="bell">Bell pair</option>
+        <option value="ghz">GHZ state, 4 qubits</option>
+        <option value="plus">Even superposition, 3 qubits</option>
+        <option value="swap">Swap a qubit</option>
+      </select>
+      <label for="qubits">Qubits</label>
+      <input id="qubits" type="number" min="1" max="12" value="2" inputmode="numeric">
+    </div>
+    <label for="circuit">Gates</label>
+    <textarea id="circuit" rows="6" spellcheck="false" maxlength="4000">h 0
+cx 0 1</textarea>
+    <p class="small">Gates: <code>x y z h s t</code> take one qubit. <code>cx cz swap</code> take two.</p>
+    <button class="btn primary" type="submit">Run</button>
+  </form>
+  <p id="demo-error" class="error" role="alert" hidden></p>
+  <div id="demo-out" hidden>
+    <h3>Probabilities</h3>
+    <div id="bars" class="bars"></div>
+    <h3>1000 measurements <span class="small">(seed 42)</span></h3>
+    <div id="counts" class="small"></div>
+  </div>
+</section>
+
+<section class="wrap" id="use">
+  <h2>Use it</h2>
+  <p>Make an example circuit, run it and read the result. The output is JSON, so other tools can read it.</p>
+  <div class="code"><pre><code>qpc example ghz --qubits 4 &gt; ghz.json
+qpc run ghz.json --shots 1000 --seed 7
+qpc estimate --qubits 26
+qpc doctor</code></pre><button class="copy" type="button">Copy</button></div>
+  <p>Use it from Python too:</p>
+  <div class="code"><pre><code>from qpc.circuit import Circuit
+from qpc.simulation.statevector import simulate, sample_counts
+
+state = simulate(Circuit(2).h(0).cx(0, 1))
+print(sample_counts(state, shots=1000, seed=7))</code></pre><button class="copy" type="button">Copy</button></div>
+  <p>QPC checks memory before it allocates anything. A circuit that needs more than the limit (1 GiB by default) stops with a clear message and does not freeze your computer. Use <code>qpc doctor</code> to see how many qubits your machine fits.</p>
+</section>
+
+<section class="wrap" id="security">
+  <h2>Security</h2>
+  <ul class="plain">
+    <li><strong>Local only.</strong> QPC makes no network calls and collects no telemetry. Your circuits never leave your machine.</li>
+    <li><strong>Strict input checks.</strong> Circuit files must match a fixed shape and stay under size limits. Unknown fields, wrong types and out-of-range qubits get rejected with a clear message.</li>
+    <li><strong>Encrypted files.</strong> <code>qpc encrypt</code> uses AES-256-GCM with a key from Argon2id. Any change to the file or a wrong passphrase makes decryption fail, and the program never writes a partial result.</li>
+    <li><strong>Safe installs.</strong> Installers check a SHA-256 checksum, refuse plain HTTP downloads and keep your old version if an update fails.</li>
+    <li><strong>Release integrity.</strong> Builds run in GitHub Actions, ship with an SBOM and carry a signed build attestation.</li>
+  </ul>
+  <p>No software is secure by promise. Read the <a href="https://github.com/BurhanAbdullah/QPC/blob/main/docs/security/THREAT_MODEL.md" rel="noopener">threat model</a> for what QPC protects and what it does not, and report problems through the <a href="https://github.com/BurhanAbdullah/QPC/blob/main/SECURITY.md" rel="noopener">security policy</a>.</p>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>QPC is open source under the <a href="https://github.com/BurhanAbdullah/QPC/blob/main/LICENSE" rel="noopener">Apache-2.0 license</a>. Built by Burhan Abdullah.</p>
+  </div>
+</footer>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

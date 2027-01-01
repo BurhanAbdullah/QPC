@@ -20,3 +20,7 @@ private_data/
 benchmark-results/local/
 .DS_Store
 Thumbs.db
+
+# Build output
+_site/
+*.spec

@@ -1,4 +1,4 @@
-# QPC — Quantum-Classical Computing Platform
+# QPC: Quantum-Classical Computing Platform
 
 **A hardware-adaptive research and engineering platform for quantum-circuit simulation and quantum-inspired computing on ordinary computers.**
 
@@ -6,35 +6,20 @@ QPC is being developed as a universal *software platform* across CPU-based PCs f
 
 > **Scientific boundary:** QPC does not convert classical transistors into physical qubits. A circuit simulated on a CPU or GPU is a classical numerical simulation of a quantum state. Execution on a physical quantum processor will be identified separately and will require an explicitly integrated provider or device.
 
-## Project status
+## What works today
 
-<details>
-<summary><strong>Implemented in the current starter milestone</strong></summary>
+QPC 0.2.0 is a CPU state-vector simulator you can install and use on Windows, macOS and Linux.
 
-- Python package layout and a small circuit representation.
-- CPU state-vector simulation for the **X**, **Hadamard (H)** and **controlled-X (CX/CNOT)** gates.
-- State probability calculation.
-- State-vector memory estimation and a pre-allocation memory guard.
-- Basic host inspection (operating system, machine architecture and logical CPU count; available RAM when the optional `psutil` dependency is installed).
-- Optional AES-256-GCM file encryption/decryption helper.
-- Unit tests for gate behaviour, Bell-state preparation, invalid qubit indices, memory estimates and authenticated-encryption tamper detection.
-- GitHub Actions test matrix and CodeQL workflow definitions.
+- Nine gates: X, Y, Z, H, S, T, CX, CZ and SWAP. Tests check each gate against an independent dense-matrix reference.
+- A fast vectorized simulator. A 16-qubit circuit with 16 Hadamard gates runs in about 7 ms.
+- Measurement sampling with an explicit seed, so results repeat exactly.
+- A command-line program: `qpc run`, `example`, `estimate`, `doctor`, `encrypt` and `decrypt`.
+- A memory check before allocation. A circuit that needs too much memory stops with a clear message.
+- Strict circuit file loading with size limits and exact field checks.
+- File encryption with AES-256-GCM and a passphrase key from Argon2id.
+- Installers for each system, standalone programs, a project website with a live browser demo, and a release pipeline with checksums, an SBOM and build attestations.
 
-</details>
-
-<details>
-<summary><strong>Planned — not yet implemented or validated</strong></summary>
-
-- Backend protocol, capability registry and adaptive execution planner.
-- Measurement and sampling API with explicit random-number-generator/seed semantics.
-- GPU backends (CUDA, ROCm and Metal), distributed execution, stabilizer and tensor-network methods.
-- Density-matrix simulation, noise channels and hardware calibration interfaces.
-- External QPU provider adapters.
-- Reproducible benchmark suite, published performance baselines and power/energy measurements.
-- OS credential-store integration, managed key rotation, signed release pipeline and full security review.
-- GUI and long-running workflow orchestration.
-
-These are roadmap items, not current capabilities. No quantum advantage, cross-device performance, security certification or hardware compatibility is claimed without measured evidence.
+Planned and not yet built: a backend interface and execution planner, GPU backends, stabilizer and tensor-network methods, density matrices and noise, adapters for real quantum processors, a benchmark suite and OS key-store integration. These are roadmap items. QPC makes no claim about quantum advantage, cross-device speed or security certification without measured evidence.
 
 ## Architecture
 
@@ -96,91 +81,101 @@ M_{\mathrm{estimated}} = \lceil 2.5 \times M_{\mathrm{state}} \rceil.
 
 The simulator defaults to a 1 GiB estimated-peak-memory ceiling and rejects a circuit before allocation if the estimate exceeds the configured budget. This is a conservative guard, **not** a guarantee of available physical memory; actual memory use depends on the runtime, operating system and NumPy implementation. Users may explicitly set another budget through the Python API.
 
-## Requirements
+## Install
 
-- Python 3.11 or newer.
-- NumPy (installed as a core dependency).
-- Optional extras:
-  - `dev`: pytest, coverage, Ruff, mypy and Hypothesis.
-  - `security`: cryptography and Argon2 package dependencies. The current file-encryption helper uses the cryptography package; Argon2 integration is not yet implemented.
-  - `hardware`: psutil for available-memory reporting.
+The easiest route is the installer for your system. Each one needs Python 3.11 or newer, asks for no administrator rights, checks a SHA-256 checksum before it installs and keeps your old version if an update fails.
 
-## Installation
-
-### Windows PowerShell
+Windows (PowerShell):
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev,security,hardware]"
+irm https://burhanabdullah.github.io/QPC/install.ps1 | iex
 ```
 
-### Linux / macOS
+macOS and Linux:
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev,security,hardware]"
+curl -fsSL https://burhanabdullah.github.io/QPC/install.sh | sh
 ```
 
-If PowerShell blocks activation, use the platform's approved virtual-environment activation policy or invoke the environment's Python executable directly.
+Check the result with `qpc doctor`. To remove QPC, run the installer again with `--uninstall` (Windows: `-Uninstall`). You can read both scripts in [scripts/](scripts/) before you run them.
 
-## Quick start
+No Python on the machine? Each release also ships single-file programs named `qpc-windows-x64.exe`, `qpc-macos-arm64`, `qpc-macos-x64` and `qpc-linux-x64`. Download one from the [releases page](https://github.com/BurhanAbdullah/QPC/releases), run `chmod +x` on it for macOS and Linux, and start it from a terminal. Releases list a `SHA256SUMS` file and carry a GitHub build attestation. Verify a download with `gh attestation verify FILE --repo BurhanAbdullah/QPC`.
 
-Inspect the host:
+To work on QPC itself:
 
 ```bash
-qpc doctor
+git clone https://github.com/BurhanAbdullah/QPC
+cd QPC
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m pytest
 ```
 
-Estimate state-vector memory for a circuit size:
+## Use it
 
 ```bash
-qpc estimate --qubits 20
+qpc doctor                              # host details and the largest circuit that fits
+qpc estimate --qubits 26                # memory needed for a qubit count
+qpc example ghz --qubits 4 > ghz.json   # write an example circuit
+qpc run ghz.json --shots 1000 --seed 7  # simulate and sample
 ```
 
-Run a circuit from Python:
+`qpc run` prints JSON with the most likely states, the measurement counts, the seed and the run settings. Exit code 0 means success, 1 means a runtime failure and 2 means invalid input.
+
+A circuit file looks like this. Qubit 0 is the leftmost bit of every printed bitstring.
+
+```json
+{
+  "n_qubits": 2,
+  "operations": [
+    {"gate": "h", "qubits": [0]},
+    {"gate": "cx", "qubits": [0, 1]}
+  ]
+}
+```
+
+From Python:
 
 ```python
 from qpc.circuit import Circuit
-from qpc.simulation.statevector import simulate, state_probabilities
+from qpc.simulation.statevector import simulate, state_probabilities, sample_counts
 
-# Prepare a two-qubit Bell state: (|00> + |11>) / sqrt(2)
-bell = Circuit(2).h(0).cx(0, 1)
+bell = Circuit(2).h(0).cx(0, 1)  # (|00> + |11>) / sqrt(2)
 state = simulate(bell)
-probabilities = state_probabilities(state)
-
-print(state)
-print(probabilities)  # approximately [0.5, 0.0, 0.0, 0.5]
+print(state_probabilities(state))  # [0.5 0.  0.  0.5]
+print(sample_counts(state, shots=1000, seed=7))
 ```
 
-Run tests:
+Encrypt a file with a passphrase. QPC reads the passphrase from a terminal prompt, from `--passphrase-file` or from the `QPC_PASSPHRASE` variable.
 
 ```bash
-python -m pytest -q
-ruff check .
+qpc encrypt circuit.json circuit.json.qpc
+qpc decrypt circuit.json.qpc restored.json
 ```
+
+## Website
+
+The project site lives in [site/](site/). It is one static page with no third-party requests, a strict Content-Security-Policy and a live simulator that runs in the browser. The Website workflow publishes it to GitHub Pages on every change to `main`. To publish it, set the repository's Pages source to "GitHub Actions" once under Settings. To preview it on your machine, run `python -m http.server --directory site` and open the address it prints.
 
 ## Security and privacy
 
-Security is a design requirement, but this project is not yet security-certified.
+Security is a design requirement, but this project is not security-certified and has had no outside audit.
 
-- **Local artifact encryption:** the optional helper uses AES-256-GCM with a fresh 96-bit nonce and authenticated associated data. The caller must supply and securely store a 32-byte key.
-- **Key management:** the helper does not yet provide a production key vault, password-based key derivation, key rotation, backup or recovery. Do not hard-code keys or commit them to the repository.
-- **Transport:** any future network/provider integration must use correctly validated TLS and must not disable certificate verification.
-- **Supply chain:** dependency auditing, SBOM generation, secret scanning, signed releases and build provenance are planned controls; do not assume they are already active.
-- **Reverse engineering:** no software distributed to a machine controlled by its recipient can be guaranteed impossible to inspect or reverse engineer. QPC's goal is to protect sensitive data and release integrity, reduce attack surface and make tampering detectable—not to promise impossible secrecy.
-- **Data minimization:** telemetry is off by default. Do not upload private circuits, datasets, keys or logs without explicit authorization.
+- **Local only.** QPC makes no network calls and sends no telemetry. The installers are the only code that downloads anything, and only when you run them.
+- **Input limits.** Circuit files must match a fixed shape and stay under 16 MiB, 62 qubits and one million operations. Anything else gets rejected with a message that names the problem.
+- **Encryption.** Passphrase files use Argon2id (3 passes, 64 MiB, 4 lanes) and AES-256-GCM with a fresh random nonce. The header is authenticated, and limits on the header's settings stop a crafted file from forcing a huge computation. A wrong passphrase or any change to the file makes decryption fail. QPC writes output through a private temporary file and moves it into place, so a failed run never leaves a partial file. It refuses to overwrite files unless you pass `--force`.
+- **Key management.** QPC does not store keys or passphrases. Keep them in a password manager. The raw-key API (`QPC1` format) exists for programs that manage their own keys.
+- **Supply chain.** CI audits dependencies, CodeQL scans the code, Dependabot proposes updates, and releases ship an SBOM, checksums and build attestations. Pin the GitHub Actions to commit SHAs before you rely on the release pipeline for high-stakes work.
+- **Reverse engineering.** No software can stay hidden on a machine its user controls. QPC aims to protect data, make tampering visible and reduce the attack surface.
 
-See [SECURITY.md](SECURITY.md), [the threat model](docs/security/THREAT_MODEL.md) and [data handling policy](docs/security/DATA_HANDLING.md).
+See [SECURITY.md](SECURITY.md), [the threat model](docs/security/THREAT_MODEL.md) and the [data handling policy](docs/security/DATA_HANDLING.md).
 
 ## Testing and research integrity
 
 Every correctness or performance claim must be reproducible. Record the circuit, seed, backend, precision, hardware, operating system, dependency versions, run configuration and measurement method. Compare optimized backends with the CPU reference where feasible. Report failed and inconclusive experiments, not only favourable results.
 
-The current CI workflow defines a Windows/Linux/macOS and Python-version matrix. A workflow definition is not proof that every matrix job has passed; check the repository's [Actions runs](https://github.com/BurhanAbdullah/QPC/actions) for live status.
+CI runs the tests on Windows, Linux and macOS with Python 3.11, 3.12 and 3.13, then builds the packages, runs both installers and tests the standalone program on each system. A workflow file is not proof that every job passed, so check the [Actions runs](https://github.com/BurhanAbdullah/QPC/actions) for live status.
 
 ## 30-day execution plan
 
@@ -201,17 +196,20 @@ The detailed schedule is in [docs/30_DAY_PLAN.md](docs/30_DAY_PLAN.md). Work is 
 
 ```text
 QPC/
-├── .github/workflows/       # CI and CodeQL workflow definitions
+├── .github/workflows/       # CI, release, website and CodeQL
 ├── docs/
 │   ├── security/            # Threat model and data handling
 │   ├── ARCHITECTURE.md
 │   ├── 30_DAY_PLAN.md
 │   └── RESEARCH_INTEGRITY.md
+├── packaging/               # Builds the standalone program (PyInstaller)
+├── scripts/                 # install.sh (Linux, macOS) and install.ps1 (Windows)
+├── site/                    # Project website and browser demo
 ├── src/qpc/
-│   ├── circuit.py           # Circuit representation and validation
-│   ├── cli.py               # qpc command-line interface
+│   ├── circuit.py           # Circuit model, validation and safe loading
+│   ├── cli.py               # qpc command-line program
 │   ├── resources.py         # Host inspection and memory estimates
-│   ├── security/            # Local artifact encryption helper
+│   ├── security/            # Passphrase and key file encryption
 │   └── simulation/          # CPU state-vector simulator
 ├── tests/
 └── pyproject.toml
